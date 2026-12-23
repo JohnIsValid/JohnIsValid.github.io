@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101a29" />
+    <meta name="description" content="一针到底：等准角度，一针穿过无限气球。点击发射，挑战你的连破纪录。" />
+    <title>一针到底 · Balloon Shot</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="config.js"></script>
+    <script defer src="physics.js"></script>
+    <script defer src="game.js"></script>
+  </head>
+  <body>
+    <main class="game" id="game">
+      <canvas id="gameCanvas" aria-label="针在底部自动左右摆动，气球沿中线向上无限排列。点击发射按钮或按空格键锁定角度发射。"></canvas>
+
+      <header class="topbar">
+        <a class="home-link" href="../index.html#projects" aria-label="返回主页">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+          <span>主页</span>
+        </a>
+        <div class="wordmark"><span class="brand-icon" aria-hidden="true">✳</span><h1>一针到底</h1><span class="english-name">BALLOON SHOT</span></div>
+        <div class="top-actions">
+          <button class="icon-button" id="soundButton" type="button" aria-label="开启音效" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path id="soundWaves" d="m16 9 5 6m0-6-5 6"/></svg>
+          </button>
+          <button class="icon-button help-button" id="helpButton" type="button" aria-label="查看玩法">?</button>
+        </div>
+      </header>
+
+      <section class="score-panel" aria-label="本局成绩">
+        <p class="eyebrow" id="scoreLabel">本局连破 <span>POPPED</span></p>
+        <p class="score"><span id="scoreValue">0</span><span class="score-unit" id="scoreUnit">个</span></p>
+        <div class="best-line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 4 4 4-7 4 7 4-4-2 12H6L4 7Z"/></svg><span>最佳纪录</span><strong id="bestValue">0</strong></div>
+      </section>
+
+      <section class="angle-panel" aria-label="瞄准角度">
+        <p class="eyebrow" id="angleLabel">当前角度 <span>ANGLE</span></p>
+        <p class="angle"><span id="angleValue">0.00</span><span>°</span></p>
+        <p class="angle-direction" id="angleDirection">正中</p>
+        <div class="angle-meter" aria-hidden="true"><span class="meter-center"></span><span id="meterNeedle"></span></div>
+        <div class="angle-labels"><span>左 90°</span><span>0°</span><span>右 90°</span></div>
+      </section>
+
+      <div class="column-note" id="columnNote"><span>∞</span> 误差小于 1°，解锁无限贯穿</div>
+      <div class="combo" id="combo" aria-hidden="true"></div>
+      <div class="center-hint" id="centerHint">瞄准中线，抓住那一瞬间。</div>
+
+      <section class="warp-overlay" id="warpOverlay" aria-label="无限贯穿终极庆典" hidden>
+        <div class="warp-topline"><span>BEYOND LIMITS</span><span>BALLOON SHOT / ∞</span></div>
+        <div class="warp-caption"><p id="warpKicker">ULTIMATE PRECISION</p><h2 id="warpTitle">终极目标达成</h2><p class="warp-copy" id="warpCopy">中线误差小于 1°，开启无限贯穿。</p></div>
+        <div class="warp-bottom"><div class="warp-achievement"><strong>∞</strong><span>无限贯穿<br />INFINITY UNLOCKED</span></div><button id="skipCelebrationButton" type="button" disabled>查看成就</button></div>
+        <div class="warp-progress" aria-hidden="true"><span id="warpProgress"></span></div>
+      </section>
+
+      <footer class="controls">
+        <div class="control-copy"><span class="control-dot" id="statusDot"></span><span id="statusText">等待发射</span></div>
+        <button class="fire-button" id="fireButton" type="button"><span id="fireText">发射</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 5 8h-3v10h-4V11H7l5-8Z" /></svg></button>
+        <p class="keyboard-hint">点击按钮 <span>或按</span> <kbd>空格</kbd></p>
+      </footer>
+
+      <dialog class="result-dialog" id="resultDialog" aria-labelledby="resultTitle">
+        <div class="result-symbol" aria-hidden="true">✳</div>
+        <p class="eyebrow result-kicker" id="resultKicker">SHOT COMPLETE</p>
+        <h2 id="resultTitle">这一针，漂亮！</h2>
+        <p class="result-score"><span id="resultScore">0</span><span id="resultScoreUnit">个气球</span></p>
+        <p class="record-badge" id="recordBadge" hidden>新的个人纪录</p>
+        <div class="result-details"><div><span id="resultAngleLabel">发射角度</span><strong id="resultAngle">0.00°</strong><small id="resultDirection">正中</small></div><div><span>最佳纪录</span><strong id="resultBest">0</strong><small id="resultBestUnit">个气球</small></div></div>
+        <p class="result-copy" id="resultCopy">越接近 0°，越能一针到底。</p>
+        <button class="fire-button retry-button" id="retryButton" type="button" autofocus>再来一针</button>
+        <p class="result-keyboard">按空格键也可以再来一局</p>
+      </dialog>
+
+      <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+        <p class="eyebrow">HOW TO PLAY</p><h2 id="helpTitle">只需一针，能破多少？</h2>
+        <p>针在屏幕底部自动左右摆动。点击「发射」或按空格键，针就会沿当时的方向直线飞出。</p>
+        <p>中线上的气球无限向上排列。针尖碰到气球就会扎破它，直到前方再也没有能碰到的气球，本局结束。</p>
+        <div class="help-angle"><span>向左 90°</span><strong>正中 0°</strong><span>向右 90°</span></div>
+        <p>越接近 0°，连破越多。左右偏角严格小于 <strong class="mint">1°</strong> 时，会自动沿中线贯穿；持续命中后达成终极目标，以 <strong class="mint">∞ 无限贯穿</strong> 留下最高成就，开启专属光速庆典。恰好 1° 按普通发射判定。</p>
+        <p class="help-footnote">最佳纪录保存在当前浏览器。音效默认关闭。</p>
+        <button class="fire-button" id="closeHelpButton" type="button" autofocus>开始瞄准</button>
+      </dialog>
+      <p class="sr-only" id="announcement" role="status" aria-live="polite"></p>
+      <noscript><p class="noscript">请开启 JavaScript 后游玩一针到底。</p></noscript>
+    </main>
+  </body>
+</html>

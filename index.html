@@ -1,303 +1,242 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>周瀚翔的个人主页</title>
-    <meta
-      name="description"
-      content="周瀚翔的个人主页：游戏策划、游戏研究、设计笔记与文章归档。"
-    />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/controller.svg"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
-    />
-    <link rel="stylesheet" href="styles.css?v=projects-1" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#090f23" />
+    <title>周瀚翔的个人主页 · 游戏策划</title>
+    <meta name="description" content="周瀚翔的游戏设计作品集。体验网页小游戏，阅读箱庭与开放世界的关卡研究、设计笔记与复盘。" />
+    <link rel="icon" type="image/svg+xml" href="assets/controller.svg" />
+    <link rel="preload" href="assets/press-start-2p.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css?v=worlds-1" />
+    <script src="script.js?v=worlds-1" defer></script>
   </head>
   <body>
-    <div class="startup-screen" aria-hidden="true">
-      <div class="startup-mark">
-        <span>周瀚翔</span>
-        <strong>Game Design / Essays / Notes</strong>
-      </div>
-    </div>
-
     <header class="site-header">
-      <div class="brand" aria-label="站点名称">
-        <img class="brand-avatar" src="assets/myIcon.jpg" alt="周瀚翔头像占位图" />
-        <span>周瀚翔的个人主页</span>
-      </div>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#top">首页</a>
-        <a href="#about">关于</a>
-        <a href="#articles">文章</a>
-        <a href="#projects">我的项目</a>
-        <a href="#links">推荐</a>
-        <a href="#contact">联系</a>
-        <a class="resume-link" href="resume.html">我的简历</a>
-      </nav>
-    </header>
-
-    <main id="top">
-      <div class="hud-decor" aria-hidden="true">
-        <span class="hud-rail hud-rail-left"></span>
-        <span class="hud-rail hud-rail-bottom"></span>
-        <span class="hud-corner hud-corner-tl"></span>
-        <span class="hud-corner hud-corner-br"></span>
-        <span class="hud-code hud-code-right">SYS://NODE-07<br />SECTOR 04 / GRID 19<br />ACCESS: READ_ONLY</span>
-        <span class="hud-code hud-code-bottom">0x7A-41  /  ROUTE_SYNC  /  WORLD_CELL_03</span>
-        <span class="hud-code hud-code-left">KERNEL: STABLE<br />CELL HASH: 9F-31-A7</span>
-        <span class="hud-ticks hud-ticks-top"></span>
-        <span class="hud-ticks hud-ticks-right"></span>
-        <span class="hud-panel hud-panel-left"></span>
-        <span class="hud-panel hud-panel-right"></span>
-        <span class="hud-crosshair hud-crosshair-left"></span>
-        <span class="hud-crosshair hud-crosshair-right"></span>
-        <span class="hud-glyph hud-glyph-top">LOAD MAP / MEMORY SLOT 03 / 88%</span>
-        <span class="hud-glyph hud-glyph-mid">WORLD DESIGN ARCHIVE</span>
-        <span class="hud-glyph hud-glyph-bottom">PRESSURE // ROUTE // EVENT // LOOP</span>
-        <span class="hud-orbit"></span>
-        <span class="hud-pixel-field"></span>
-      </div>
-      <section class="hero page-section is-active" aria-labelledby="hero-title" data-page-title="首页">
-        <div class="page-title">
-          <p class="eyebrow">Home</p>
-          <h2>首页</h2>
+      <div class="frame header-inner">
+        <a class="brand" href="#top" aria-label="JohnIsValid 主页">
+          <img src="assets/controller.svg" width="42" height="28" alt="" />
+          JohnIsValid
+        </a>
+        <nav class="nav-links" id="nav" aria-label="主导航">
+          <a href="#top" aria-current="location">首页</a>
+          <a href="#projects">项目</a>
+          <a href="#articles">文章</a>
+          <a href="#about">关于</a>
+          <a href="#links">推荐</a>
+          <a href="#contact">联系</a>
+        </nav>
+        <div class="header-tools">
+          <button class="play-toggle" type="button" aria-label="播放音乐"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pause"/></svg></button>
+          <span class="clock" title="北京时间"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>北京</span> <time id="beijing-time">--:--:--</time></span>
+          <a class="resume-link" href="resume.html">我的简历 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></a>
+          <button class="menu-button" type="button" aria-label="导航菜单" aria-controls="nav" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#menu"/></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"/></svg>
+          </button>
         </div>
-        <img
-          class="hero-image"
-          src="assets/hero-writing-desk.png"
-          alt="一张摆放着笔记本、电脑、纸张和钢笔的写作书桌"
-        />
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-          <p class="eyebrow">Game Design / Essays / Notes</p>
-          <h1 id="hero-title" class="hero-quote">
-            <span>看起来有趣，</span>
-            <span>玩起来也有趣</span>
-            <span class="quote-author">- 三上真司</span>
+      </div>
+    </header>
+    <main>
+      <section id="top" class="hero" aria-labelledby="hero-title">
+        <div class="scenery" aria-hidden="true">
+          <img class="landscape active" src="assets/twilight.webp" data-name="落日王城" alt="" fetchpriority="high" />
+          <img class="landscape" src="assets/ruins.webp" data-name="月光遗迹" alt="" fetchpriority="low" />
+          <img class="landscape" src="assets/orbit.webp" data-name="星环之城" alt="" fetchpriority="low" />
+        </div>
+        <canvas class="fireflies" aria-hidden="true"></canvas>
+
+        <div class="hero-content wrap">
+          <div class="player">
+            PLAYER 01
+            <span class="hearts" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg></span>
+          </div>
+          <h1 id="hero-title">
+            <img src="assets/name.svg" alt="周瀚翔" />
           </h1>
-          <p class="hero-copy">
-            这里记录我作为游戏策划的观察、研究和设计复盘。内容会偏严谨、偏学术，
-            也会保留一点黑色幽默。毕竟如果一个系统足够复杂，它迟早会用最荒谬的方式证明自己还活着。
-          </p>
-          <div class="hero-clock" aria-label="Beijing time">
-            <span>Beijing Time</span>
-            <time class="beijing-time" datetime=""></time>
+          <p class="roles">关卡策划 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#star"/></svg> 玩法策划</p>
+          <p class="intro">专注于箱庭与开放世界设计。<br />这里有我做的小游戏、关卡研究和设计笔记。</p>
+          <div class="hero-actions">
+            <a class="action primary" href="#projects"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg>探索项目</a>
+            <a class="action secondary" href="#articles"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#book"/></svg>阅读文章</a>
+          </div>
+        </div>
+
+        <div class="frame hero-tools">
+          <div class="music-player" role="group" aria-label="背景音乐">
+            <audio id="track" src="assets/Free%20From%20Fear.wav" loop preload="none"></audio>
+            <button class="play-toggle" type="button" aria-label="播放音乐"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pause"/></svg></button>
+            <button class="track-details" type="button" aria-controls="music-panel" aria-expanded="false" aria-label="音乐设置 Free From Fear">
+              <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span>Free From Fear</span>
+            </button>
+            <div id="music-panel" class="music-panel" hidden>
+              <strong>Free From Fear</strong>
+              <small>周瀚翔 · 原创音乐</small>
+              <input class="music-progress" type="range" min="0" max="100" step="0.1" value="0" aria-label="播放进度" disabled />
+              <div class="sound-controls">
+                <button class="restart-button" type="button" aria-label="从头播放"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#restart"/></svg></button>
+                <button class="volume-toggle" type="button" aria-label="静音"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#volume"/></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mute"/></svg></button>
+                <input class="volume-slider" type="range" min="0" max="100" value="55" aria-label="音量" />
+              </div>
+              <span class="music-status" role="status"></span>
+            </div>
+          </div>
+
+          <a class="scroll-cue" href="#projects" aria-label="向下浏览项目">SCROLL<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#down"/></svg></a>
+
+          <div class="worlds" role="group" aria-label="切换场景">
+            <div class="world-caption" aria-live="polite" aria-atomic="true">
+              <span class="world-number">WORLD 01</span>
+              <span class="world-name">落日王城</span>
+            </div>
+            <button type="button" class="prev" aria-label="上一个场景"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#right"/></svg></button>
+            <button type="button" class="next" aria-label="下一个场景"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#right"/></svg></button>
           </div>
         </div>
       </section>
 
-      <section class="about-section page-section" id="about" data-page-title="关于">
-        <div class="page-title">
-          <p class="eyebrow">About</p>
-          <h2>关于</h2>
+      <section id="projects" class="section wrap" aria-labelledby="projects-title">
+        <div class="section-head">
+          <div class="section-title">
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#star"/></svg>PROJECTS</p>
+            <h2 id="projects-title">我的项目</h2>
+          </div>
+          <div class="filters" role="group" aria-label="筛选项目">
+            <button type="button" data-filter="all" aria-pressed="true">全部</button>
+            <button type="button" data-filter="arcade" aria-pressed="false">街机挑战</button>
+            <button type="button" data-filter="puzzle" aria-pressed="false">益智解谜</button>
+            <button type="button" data-filter="training" aria-pressed="false">训练</button>
+          </div>
         </div>
-        <div class="about-copy">
-          <p class="about-text">
-            <i class="bi bi-map" aria-hidden="true"></i>
-            我是一名专注箱庭与开放世界的关卡策划、玩法策划，长期关注空间结构、
-            探索节奏、战斗遭遇和玩家行为之间的关系。我也擅长虚幻引擎中的蓝图编程、
-            虚幻引擎工具开发，喜欢把设计想法尽快做成能跑、能测、最好还能及时暴露问题的原型。
-          </p>
-          <p class="about-text">
-            <i class="bi bi-controller" aria-hidden="true"></i>
-            我喜欢各类 3A 游戏，比如《生化危机》《辐射》《毁灭战士》《古墓丽影》等。
-            它们分别以不同方式提醒我：一个好关卡既要经得起理性拆解，也要允许玩家在其中犯错、
-            迷路、回头，然后突然意识到设计者早就在角落里等着他。
-          </p>
+        <div class="project-grid" aria-live="polite">
+          <a class="project-card" href="PingPong/index.html" data-category="arcade">
+            <span class="cover" style="--x: 0%; --y: 0%"></span>
+            <span class="project-title">霓虹弹球<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span>
+            <span class="project-description">移动挡板，让弹球击碎所有霓虹砖块。</span>
+          </a>
+          <a class="project-card" href="LineGarden/index.html" data-category="puzzle">
+            <span class="cover" style="--x: 50%; --y: 0%"></span>
+            <span class="project-title">回路花园<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span>
+            <span class="project-description">读懂符号，画出一条通往出口的路径。</span>
+          </a>
+          <a class="project-card" href="BalloonShot/index.html" data-category="arcade">
+            <span class="cover" style="--x: 100%; --y: 0%"></span>
+            <span class="project-title">一针到底<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span>
+            <span class="project-description">瞄准时机，看看一针能穿破多少个气球。</span>
+          </a>
+          <a class="project-card" href="BeachLanding/index.html" data-category="arcade">
+            <span class="cover" style="--x: 0%; --y: 50%"></span>
+            <span class="project-title">丧尸围城<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span>
+            <span class="project-description">守住据点，击退从四面八方涌来的尸潮。</span>
+          </a>
+          <a class="project-card" href="unlockGame/index.html" data-category="puzzle">
+            <span class="cover" style="--x: 50%; --y: 50%"></span>
+            <span class="project-title">解锁小游戏<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span>
+            <span class="project-description">寻找解锁点，在扫描环变红时松手。</span>
+          </a>
+          <a class="project-card" href="OneStroke/index.html" data-category="puzzle">
+            <span class="cover" style="--x: 100%; --y: 50%"></span>
+            <span class="project-title">一笔画<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span>
+            <span class="project-description">从任意亮点出发，一笔连接所有亮点。</span>
+          </a>
+          <a class="project-card" href="SchulteGrid/index.html" data-category="training">
+            <span class="cover" style="--x: 0%; --y: 100%"></span>
+            <span class="project-title">舒尔特方格<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span>
+            <span class="project-description">按顺序找到数字，挑战你的视觉搜索速度。</span>
+          </a>
+          <a class="project-card" href="PelvicLift/index.html" data-category="training">
+            <span class="cover" style="--x: 50%; --y: 100%"></span>
+            <span class="project-title">提肛模拟器<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span>
+            <span class="project-description">收缩蓄力，放松起跳，跟着小兔跳上云端。</span>
+          </a>
+          <a class="project-card" href="PrefrontalTraining/index.html" data-category="training">
+            <span class="cover" style="--x: 100%; --y: 100%"></span>
+            <span class="project-title">前额叶训练<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></span>
+            <span class="project-description">注视中心绿点，用余光捕捉两侧的闪烁。</span>
+          </a>
         </div>
+        <button class="random-game text-link" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#dice"/></svg>随机玩一个</button>
       </section>
 
-      <section class="section-shell page-section" id="articles" data-page-title="文章">
-        <div class="page-title">
-          <p class="eyebrow">Articles</p>
-          <h2>文章</h2>
+      <section id="articles" class="section wrap" aria-labelledby="articles-title">
+        <div class="section-head">
+          <div class="section-title">
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#star"/></svg>ARTICLES</p>
+            <h2 id="articles-title">设计笔记</h2>
+            <p class="notes-intro">这里记录我作为游戏策划的观察、研究和设计复盘，也会保留一点黑色幽默。毕竟如果一个系统足够复杂，它迟早会用最荒谬的方式证明自己还活着。</p>
+          </div>
         </div>
-
         <div class="article-grid" aria-live="polite">
-          <p class="article-empty">正在读取 md 文件夹里的文章...</p>
+          <p class="status">正在加载文章…</p>
         </div>
-        <button class="show-more-articles" type="button" hidden>查看更多文章</button>
-
+        <button class="more-articles text-link" type="button" hidden>查看更多文章</button>
       </section>
 
-      <section class="section-shell project-section page-section" id="projects" data-page-title="我的项目">
-        <div class="page-title">
-          <p class="eyebrow">Projects</p>
-          <h2>我的项目</h2>
+      <section id="about" class="section wrap" aria-labelledby="about-title">
+        <div class="section-head">
+          <div class="section-title">
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#star"/></svg>ABOUT</p>
+            <h2 id="about-title">关于我</h2>
+          </div>
         </div>
-        <div class="project-grid">
-          <a class="project-card" href="SchulteGrid/index.html" aria-label="打开舒尔特方格小游戏">
-            <span class="project-icon" aria-hidden="true"><i class="bi bi-grid-3x3-gap"></i></span>
-            <span class="project-copy">
-              <span class="project-kicker">Web Game · 专注力训练</span>
-              <strong>舒尔特方格</strong>
-              <span>按顺序快速找出数字，训练视觉搜索、注意力与反应速度。</span>
-            </span>
-            <span class="project-action">开始游戏 <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-          </a>
-          <a class="project-card" href="PrefrontalTraining/index.html" aria-label="打开前额叶训练">
-            <span class="project-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
-            <span class="project-copy">
-              <span class="project-kicker">Web Game · 前额叶训练</span>
-              <strong>前额叶训练</strong>
-              <span>注视中央绿点，用余光感知左右红黄点的短促闪烁。</span>
-            </span>
-            <span class="project-action">开始训练 <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-          </a>
-          <a class="project-card" href="LineGarden/index.html" aria-label="打开回路花园线条解谜游戏">
-            <span class="project-icon" aria-hidden="true"><i class="bi bi-bezier2"></i></span>
-            <span class="project-copy">
-              <span class="project-kicker">Web Game · 观察与逻辑</span>
-              <strong>回路花园</strong>
-              <span>从起点画向出口，观察符号规则，在路径中发现空间的秩序。</span>
-            </span>
-            <span class="project-action">开始游戏 <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-          </a>
-          <a class="project-card" href="PingPong/index.html" aria-label="打开霓虹弹球打砖块游戏">
-            <span class="project-icon" aria-hidden="true"><i class="bi bi-bricks"></i></span>
-            <span class="project-copy">
-              <span class="project-kicker">Web Game · Arcade</span>
-              <strong>霓虹弹球</strong>
-              <span>移动挡板接住弹球，让它不断反弹，击碎场上的全部砖块。</span>
-            </span>
-            <span class="project-action">开始游戏 <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-          </a>
-          <a class="project-card" href="unlockGame/index.html" aria-label="打开解锁小游戏">
-            <span class="project-icon" aria-hidden="true"><i class="bi bi-unlock"></i></span>
-            <span class="project-copy">
-              <span class="project-kicker">Web Game · Mini Game</span>
-              <strong>解锁小游戏</strong>
-              <span>进入解锁小游戏，完成一场轻量挑战。</span>
-            </span>
-            <span class="project-action">开始游戏 <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-          </a>
-          <a class="project-card" href="OneStroke/index.html" aria-label="打开一笔画游戏">
-            <span class="project-icon" aria-hidden="true"><i class="bi bi-pencil"></i></span>
-            <span class="project-copy">
-              <span class="project-kicker">Web Game · 连线挑战</span>
-              <strong>一笔画</strong>
-              <span>从任意亮点开始，保持不松手，用连贯的一笔连接全部亮点。</span>
-            </span>
-            <span class="project-action">开始游戏 <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-          </a>
-          <a class="project-card" href="BeachLanding/index.html" aria-label="打开丧尸围城游戏">
-            <span class="project-icon" aria-hidden="true"><i class="bi bi-crosshair"></i></span>
-            <span class="project-copy">
-              <span class="project-kicker">Web Game</span>
-              <strong>丧尸围城</strong>
-            </span>
-            <span class="project-action">开始游戏 <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-          </a>
+        <div class="bio">
+          <div class="profile">
+            <img src="assets/myIcon.jpg" alt="周瀚翔的照片" width="112" height="112" loading="lazy" />
+            <div>
+              <h3>周瀚翔</h3>
+              <a class="text-link" href="resume.html">查看简历 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="about-copy">
+            <p>我是一名专注箱庭与开放世界的关卡策划、玩法策划，长期关注空间结构、探索节奏、战斗遭遇和玩家行为之间的关系。我也擅长虚幻引擎中的蓝图编程和工具开发，喜欢把设计想法尽快做成能跑、能测、最好还能及时暴露问题的原型。</p>
+            <p>从《生化危机》《辐射》到《毁灭战士》《古墓丽影》，这些游戏用不同的方式提醒我，好的关卡既要经得起理性拆解，也要允许玩家犯错、迷路、回头，然后突然意识到设计者早就在角落里等着他。</p>
+            <blockquote>“看起来有趣，玩起来也有趣。” <cite>—— 三上真司</cite></blockquote>
+          </div>
         </div>
       </section>
 
-      <section class="section-shell link-section page-section" id="links" data-page-title="推荐">
-        <div class="page-title">
-          <p class="eyebrow">Curated</p>
-          <h2>推荐</h2>
+      <section id="links" class="section wrap" aria-labelledby="links-title">
+        <div class="section-head">
+          <div class="section-title">
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#star"/></svg>RESOURCES</p>
+            <h2 id="links-title">推荐资源</h2>
+          </div>
         </div>
         <div class="resource-list" aria-live="polite">
-          <p class="resource-empty">正在读取推荐配置...</p>
+          <p class="status">正在加载推荐…</p>
         </div>
       </section>
 
-      <section class="subscribe-section page-section" id="contact" data-page-title="联系">
-        <div class="page-title">
-          <p class="eyebrow">Contact</p>
-          <h2>联系</h2>
+      <section id="contact" class="section wrap" aria-labelledby="contact-title">
+        <div>
+          <div class="section-title">
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#star"/></svg>CONTACT</p>
+            <h2 id="contact-title">联系我</h2>
+          </div>
+          <p class="contact-intro">聊聊游戏设计、文章，或下一个合作项目。</p>
         </div>
-        <div class="contact-intro">
-          <p>如果你想交流游戏策划、项目合作或文章里的某个问题，可以通过下面的方式联系我。</p>
-        </div>
-        <div class="contact-list" aria-label="联系方式">
-
+        <div class="contact-list">
           <div class="contact-item">
-            <i class="bi bi-envelope" aria-hidden="true"></i>
             <span>邮箱</span>
-            <strong>13241261355@163.com</strong>
-            <button class="copy-button" type="button" data-copy="13241261355@163.com">复制</button>
+            <a href="mailto:13241261355@163.com">13241261355@163.com</a>
+            <button class="copy-button" type="button" data-copy="13241261355@163.com" aria-label="复制邮箱"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span aria-live="polite">复制</span></button>
           </div>
           <div class="contact-item">
-            <i class="bi bi-wechat" aria-hidden="true"></i>
             <span>微信</span>
-            <strong>zhx941116</strong>
-            <button class="copy-button" type="button" data-copy="zhx941116">复制</button>
+            <span>zhx941116</span>
+            <button class="copy-button" type="button" data-copy="zhx941116" aria-label="复制微信"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span aria-live="polite">复制</span></button>
           </div>
           <div class="contact-item">
-            <i class="bi bi-phone" aria-hidden="true"></i>
             <span>手机号</span>
-            <strong>+86 13126576323</strong>
-            <button class="copy-button" type="button" data-copy="+86 13126576323">复制</button>
+            <a href="tel:+8613126576323">+86 13126576323</a>
+            <button class="copy-button" type="button" data-copy="+86 13126576323" aria-label="复制手机号"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span aria-live="polite">复制</span></button>
           </div>
         </div>
       </section>
     </main>
-
-    <div class="page-controls" aria-label="页面切换">
-      <button class="page-button page-prev" type="button" aria-label="上一页">
-        <i class="bi bi-chevron-up" aria-hidden="true"></i>
-      </button>
-      <div class="page-dots" aria-label="当前页面"></div>
-      <button class="page-button page-next" type="button" aria-label="下一页">
-        <i class="bi bi-chevron-down" aria-hidden="true"></i>
-      </button>
-    </div>
-
-    <footer class="site-footer">
-      <span>版权所有 © 2026 周瀚翔. All rights reserved.</span>
-      <a href="#top">回到顶部</a>
+    <footer class="site-footer wrap">
+      <span>© 2026 周瀚翔</span>
+      <a href="#top">回到顶部 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#down"/></svg></a>
     </footer>
-
-    <div class="music-player" aria-label="背景音乐播放器">
-      <div class="music-tip is-hidden">
-        <span>可以在这里听音乐哦！</span>
-        <span class="music-tip-countdown">3秒</span>
-        <button class="music-tip-button" type="button">好的</button>
-      </div>
-      <audio class="bg-audio" src="assets/Free From Fear.wav" loop preload="auto"></audio>
-      <span class="equalizer" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-      </span>
-      <span class="song-title">
-        Free From Fear <span class="song-credit"> - Made By ZhouHanxiang</span>
-      </span>
-      <input
-        class="music-progress"
-        type="range"
-        min="0"
-        max="100"
-        value="0"
-        step="0.1"
-        aria-label="播放进度"
-      />
-      <button class="music-button restart-button" type="button" aria-label="重新开始">
-        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
-      </button>
-      <button class="music-button play-toggle" type="button" aria-label="播放音乐">
-        <i class="bi bi-play-fill" aria-hidden="true"></i>
-      </button>
-      <button class="music-button volume-toggle" type="button" aria-label="静音">
-        <i class="bi bi-volume-up-fill" aria-hidden="true"></i>
-      </button>
-      <input
-        class="volume-slider"
-        type="range"
-        min="0"
-        max="100"
-        value="75"
-        aria-label="音量"
-      />
-    </div>
-
-    <script src="script.js?v=resources-json-1"></script>
   </body>
 </html>

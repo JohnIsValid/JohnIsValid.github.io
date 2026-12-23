@@ -1,622 +1,427 @@
-const articleGrid = document.querySelector(".article-grid");
-const showMoreArticles = document.querySelector(".show-more-articles");
-const copyButtons = document.querySelectorAll(".copy-button");
-const audio = document.querySelector(".bg-audio");
-const playToggle = document.querySelector(".play-toggle");
-const volumeToggle = document.querySelector(".volume-toggle");
-const restartButton = document.querySelector(".restart-button");
-const volumeSlider = document.querySelector(".volume-slider");
-const musicProgress = document.querySelector(".music-progress");
-const musicPlayer = document.querySelector(".music-player");
-const startupScreen = document.querySelector(".startup-screen");
-const musicTip = document.querySelector(".music-tip");
-const musicTipCountdown = document.querySelector(".music-tip-countdown");
-const musicTipButton = document.querySelector(".music-tip-button");
-const resourceList = document.querySelector(".resource-list");
-const pageSections = Array.from(document.querySelectorAll(".page-section"));
-const pageLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
-const pagePrev = document.querySelector(".page-prev");
-const pageNext = document.querySelector(".page-next");
-const pageDots = document.querySelector(".page-dots");
-const beijingTime = document.querySelector(".beijing-time");
-const maxVolume = 1;
-const articleListLimit = 4;
-let articleCards = [];
-let markdownFiles = [];
-let isArticleListExpanded = false;
-let activePageIndex = 0;
-let isWheelPaging = false;
-const wheelPageThreshold = 36;
-const wheelPageCooldown = 620;
-const beijingTimeZone = "Asia/Shanghai";
-const beijingTimeFormatter = new Intl.DateTimeFormat("zh-CN", {
-  timeZone: beijingTimeZone,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hour12: false,
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const hero = $(".hero");
+const header = $(".site-header");
+const menu = $(".menu-button");
+const navLinks = $$(".nav-links a");
+const sections = navLinks.map((link) => $(link.hash));
+
+const timeFormat = new Intl.DateTimeFormat("zh-CN", {
+  hour: "2-digit", minute: "2-digit", second: "2-digit",
+  hourCycle: "h23", timeZone: "Asia/Shanghai",
+});
+const dateFormat = new Intl.DateTimeFormat("zh-CN", {
+  dateStyle: "full", timeZone: "Asia/Shanghai",
 });
 
-const getBeijingTimeParts = (date) =>
-  Object.fromEntries(beijingTimeFormatter.formatToParts(date).map((part) => [part.type, part.value]));
+function updateTime() {
+  const display = $("#beijing-time");
+  const now = new Date();
+  display.textContent = timeFormat.format(now);
+  display.dateTime = now.toISOString();
+  display.title = dateFormat.format(now);
+}
+updateTime();
+setInterval(updateTime, 1000);
 
-const updateBeijingTime = () => {
-  if (!beijingTime) return;
-
-  const parts = getBeijingTimeParts(new Date());
-  const displayTime = `${parts.year}-${parts.month}-${parts.day}\n${parts.hour}:${parts.minute}:${parts.second}`;
-
-  beijingTime.textContent = displayTime;
-  beijingTime.dateTime = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}+08:00`;
-};
-
-updateBeijingTime();
-window.setInterval(updateBeijingTime, 1000);
-
-const getSectionHash = (section) => {
-  if (!section) return "#top";
-  return section.id ? `#${section.id}` : "#top";
-};
-
-const getPageIndexFromHash = (hash) => {
-  if (!hash || hash === "#top") return 0;
-
-  const targetIndex = pageSections.findIndex((section) => getSectionHash(section) === hash);
-  return targetIndex >= 0 ? targetIndex : 0;
-};
-
-const shouldUseNativeScroll = (target) => {
-  const scrollContainer = target?.closest?.(".resource-list, .project-grid");
-  return Boolean(scrollContainer && scrollContainer.scrollHeight > scrollContainer.clientHeight);
-};
-
-const updatePageDots = () => {
-  if (!pageDots) return;
-
-  pageDots.innerHTML = pageSections
-    .map((section, index) => {
-      const title = section.dataset.pageTitle || `第 ${index + 1} 页`;
-      const activeClass = index === activePageIndex ? " is-active" : "";
-      return `<button class="page-dot${activeClass}" type="button" data-page-index="${index}" aria-label="${title}"></button>`;
-    })
-    .join("");
-
-  pageDots.querySelectorAll(".page-dot").forEach((dot) => {
-    dot.addEventListener("click", () => {
-      showPage(Number(dot.dataset.pageIndex));
-    });
-  });
-};
-
-const updatePageNavigation = () => {
-  pageSections.forEach((section, index) => {
-    const isActive = index === activePageIndex;
-    section.classList.toggle("is-active", isActive);
-    section.setAttribute("aria-hidden", isActive ? "false" : "true");
-  });
-
-  pageLinks.forEach((link) => {
-    link.classList.toggle("is-active", getPageIndexFromHash(link.hash) === activePageIndex);
-  });
-
-  if (pagePrev) pagePrev.disabled = activePageIndex === 0;
-  if (pageNext) pageNext.disabled = activePageIndex === pageSections.length - 1;
-
-  updatePageDots();
-};
-
-const showPage = (index, shouldUpdateHash = true) => {
-  if (!pageSections.length) return;
-
-  const nextPageIndex = Math.min(Math.max(index, 0), pageSections.length - 1);
-  const isSamePage = nextPageIndex === activePageIndex;
-
-  activePageIndex = nextPageIndex;
-  updatePageNavigation();
-  window.scrollTo(0, 0);
-
-  if (shouldUpdateHash && !isSamePage) {
-    const nextHash = getSectionHash(pageSections[activePageIndex]);
-    history.replaceState(null, "", nextHash);
-  }
-};
-
-pageLinks.forEach((link) => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-
-    const targetIndex = getPageIndexFromHash(link.hash);
-    showPage(targetIndex);
-  });
-});
-
-pagePrev?.addEventListener("click", () => showPage(activePageIndex - 1));
-pageNext?.addEventListener("click", () => showPage(activePageIndex + 1));
-
-window.addEventListener("hashchange", () => {
-  showPage(getPageIndexFromHash(window.location.hash), false);
-});
-
-window.addEventListener(
-  "wheel",
-  (event) => {
-    if (!pageSections.length) return;
-    if (shouldUseNativeScroll(event.target)) return;
-
-    event.preventDefault();
-
-    if (isWheelPaging || Math.abs(event.deltaY) < wheelPageThreshold) return;
-
-    isWheelPaging = true;
-    showPage(activePageIndex + (event.deltaY > 0 ? 1 : -1));
-
-    window.setTimeout(() => {
-      isWheelPaging = false;
-    }, wheelPageCooldown);
-  },
-  { passive: false }
-);
-
-window.addEventListener("keydown", (event) => {
-  if (event.defaultPrevented) return;
-  if (["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(document.activeElement?.tagName)) return;
-
-  if (event.key === "ArrowDown" || event.key === "PageDown" || event.key === " ") {
-    event.preventDefault();
-    showPage(activePageIndex + 1);
-  }
-
-  if (event.key === "ArrowUp" || event.key === "PageUp") {
-    event.preventDefault();
-    showPage(activePageIndex - 1);
-  }
-});
-
-if (window.location.hash !== "#top") {
-  history.replaceState(null, "", "#top");
+function setMenu(open) {
+  header.classList.toggle("open", open);
+  menu.setAttribute("aria-expanded", open);
 }
 
-showPage(0, false);
+menu.addEventListener("click", (event) => {
+  setMenu(!header.classList.contains("open"));
+  if (event.detail === 0 && header.classList.contains("open")) navLinks[0].focus();
+});
+document.addEventListener("click", (event) => {
+  if (!menu.contains(event.target)) setMenu(false);
+});
+header.addEventListener("focusout", (event) => {
+  if (!header.contains(event.relatedTarget)) setMenu(false);
+});
 
-const categoryLabels = {
-  "open-world": "大世界",
-  level: "关卡",
-  system: "系统",
-  narrative: "叙事",
-};
+function updateNavigation() {
+  const marker = header.offsetHeight + 36;
+  const last = sections.length - 1;
+  const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  let active = last;
+  while (active > 0 && sections[active].getBoundingClientRect().top > marker) active--;
 
-const escapeHtml = (value) =>
-  value.replace(/[&<>"']/g, (char) => {
-    const entities = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    };
-
-    return entities[char];
-  });
-
-const stripFrontMatter = (content) => content.replace(/^---[\s\S]*?---\s*/, "");
-
-const readMeta = (content, key) => {
-  const match = content.match(new RegExp(`^${key}:\\s*(.+)$`, "im"));
-  return match ? match[1].trim() : "";
-};
-
-const getTitle = (fileName) => fileName.replace(/\.md$/i, "");
-
-const getExcerpt = (content) => {
-  const cleanContent = stripFrontMatter(content)
-    .replace(/^#{1,6}\s+.+$/gm, "")
-    .replace(/^[-*+]\s+/gm, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  return cleanContent ? `${cleanContent.slice(0, 76)}${cleanContent.length > 76 ? "..." : ""}` : "点击预览这篇 Markdown 文章。";
-};
-
-const revealCards = () => {
-  articleCards.forEach((card) => card.classList.add("is-visible"));
-};
-
-const observeCards = () => {
-  if (!("IntersectionObserver" in window)) {
-    revealCards();
-    return;
+  // Short sections at the end can be in view together.
+  if (atBottom) {
+    const requested = navLinks.findIndex((link) => link.hash === location.hash);
+    active = requested === last - 1 && sections[requested].getBoundingClientRect().top >= marker - 40
+      ? requested : last;
   }
-
-  const cardObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-
-        entry.target.classList.add("is-visible");
-        cardObserver.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.18 }
-  );
-
-  articleCards.forEach((card) => cardObserver.observe(card));
-};
-
-const renderArticleCards = () => {
-  if (!articleGrid) return;
-
-  if (!markdownFiles.length) {
-    articleGrid.innerHTML = '<p class="article-empty">md 文件夹里还没有 Markdown 文件。</p>';
-    return;
+  if (!navLinks[active].hasAttribute("aria-current")) {
+    navLinks.forEach((link) => link.removeAttribute("aria-current"));
+    navLinks[active].setAttribute("aria-current", "location");
   }
+  header.classList.toggle("solid", scrollY > 32);
+  header.classList.toggle("past-hero", scrollY > hero.offsetHeight - 120);
+}
 
-  articleGrid.innerHTML = markdownFiles
-    .map(
-      (file) => `
-        <a class="article-card" href="article.html?file=${encodeURIComponent(file.fileName)}">
-          <span class="article-tag">${categoryLabels[file.category] || file.category}</span>
-          <h3>${escapeHtml(file.title)}</h3>
-          <p>${escapeHtml(file.excerpt)}</p>
-        </a>
-      `
-    )
-    .join("");
+window.addEventListener("scroll", updateNavigation, { passive: true });
+window.addEventListener("hashchange", updateNavigation);
+new ResizeObserver(updateNavigation).observe(document.body);
+updateNavigation();
 
-  articleCards = Array.from(document.querySelectorAll(".article-card"));
+// Manual world selection. Keep vertical touch gestures and scrolling native.
+const scenes = $$(".landscape");
+let currentScene = 0;
+function changeScene(direction) {
+  scenes[currentScene].classList.remove("active");
+  currentScene = (currentScene + direction + scenes.length) % scenes.length;
+  const scene = scenes[currentScene];
+  scene.classList.add("active");
+  $(".world-number").textContent = "WORLD " + String(currentScene + 1).padStart(2, "0");
+  $(".world-name").textContent = scene.dataset.name;
+}
 
-  observeCards();
-  updateArticleVisibility();
-};
+$(".prev").addEventListener("click", () => changeScene(-1));
+$(".next").addEventListener("click", () => changeScene(1));
+let gesture;
+hero.addEventListener("touchstart", (event) => {
+  gesture = event.touches.length === 1 && !event.target.closest("a,button,input,.music-panel")
+    ? event.touches[0] : null;
+}, { passive: true });
+hero.addEventListener("touchend", (event) => {
+  if (!gesture) return;
+  const finger = event.changedTouches[0];
+  const dx = finger.clientX - gesture.clientX;
+  const dy = finger.clientY - gesture.clientY;
+  if (Math.abs(dx) > Math.max(54, 1.6 * Math.abs(dy))) changeScene(dx < 0 ? 1 : -1);
+  gesture = null;
+});
 
-const updateArticleVisibility = () => {
-  articleCards.forEach((card) => {
-    const exceedsLimit = articleCards.indexOf(card) >= articleListLimit;
+function setupFireflies() {
+  const canvas = $(".fireflies");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const scenery = $(".scenery");
+  const motes = Array.from({ length: Math.min(58, Math.ceil(innerWidth / 19)) }, () => ({
+    x: Math.random(), y: Math.random(), speed: 3 + Math.random() * 8,
+  }));
+  const sparks = [];
+  let frame;
+  let last = 0;
+  let visible = false;
 
-    card.classList.toggle("is-collapsed", !isArticleListExpanded && exceedsLimit);
-  });
-
-  if (!showMoreArticles) return;
-
-  const hasMoreArticles = articleCards.length > articleListLimit;
-  showMoreArticles.hidden = !hasMoreArticles;
-  showMoreArticles.textContent = isArticleListExpanded ? "收起文章" : "查看更多文章";
-};
-
-const loadManifestLinks = async () => {
-  const response = await fetch("md/articles.json", { cache: "no-store" });
-  if (!response.ok) throw new Error("文章清单读取失败");
-
-  const manifest = await response.json();
-
-  return manifest
-    .filter((file) => file.fileName && file.url)
-    .map((file) => {
-      const url = new URL(file.url, new URL("md/", window.location.href));
-
-      return {
-        ...file,
-        fileName: file.fileName,
-        url: url.href,
-      };
-    });
-};
-
-const loadDirectoryLinks = async () => {
-  const directoryResponse = await fetch("md/");
-  if (!directoryResponse.ok) throw new Error("目录读取失败");
-
-  const directoryHtml = await directoryResponse.text();
-  const directoryDocument = new DOMParser().parseFromString(directoryHtml, "text/html");
-
-  return Array.from(directoryDocument.querySelectorAll("a"))
-    .map((link) => decodeURIComponent(link.getAttribute("href") || ""))
-    .filter((href) => href.toLowerCase().endsWith(".md"))
-    .map((href) => {
-      const url = new URL(href, new URL("md/", window.location.href));
-      const pathParts = url.pathname.split("/");
-      const fileName = decodeURIComponent(pathParts[pathParts.length - 1]);
-      return { fileName, url: url.href };
-    });
-};
-
-const loadMarkdownFiles = async () => {
-  if (!articleGrid) return;
-
-  try {
-    let links = [];
-
-    try {
-      links = await loadManifestLinks();
-    } catch {
-      links = await loadDirectoryLinks();
+  function draw(now) {
+    frame = requestAnimationFrame(draw);
+    if (now - last < 32) return;
+    last = now;
+    const t = now / 1000;
+    const { width, height } = canvas;
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = ["#ffda6b", "#8effdf", "#ffb4ff"][currentScene];
+    for (const mote of motes) {
+      const x = Math.round(width * mote.x + 11 * Math.sin(t * .4 + mote.speed));
+      const y = Math.round((height * mote.y - t * mote.speed) % height + height) % height;
+      const light = .5 + .5 * Math.sin(t * 1.5 + mote.x * 143);
+      ctx.globalAlpha = light * (y < height / 2 || y > height * .88 ? .34 : .75);
+      const size = mote.speed > 8 ? 2 : 1;
+      ctx.fillRect(x, y, size, size);
+      if (light > .94 && size === 2) {
+        ctx.fillRect(x - 2, y, 6, 1);
+        ctx.fillRect(x, y - 2, 1, 6);
+      }
     }
-
-    markdownFiles = await Promise.all(
-      links.map(async (file) => {
-        let content = "";
-
-        if (!file.title || !file.excerpt || !file.category) {
-          const response = await fetch(file.url);
-          content = await response.text();
-        }
-
-        return {
-          ...file,
-          category: file.category || readMeta(content, "category") || "level",
-          title: file.title || readMeta(content, "title") || getTitle(file.fileName),
-          excerpt: file.excerpt || readMeta(content, "excerpt") || getExcerpt(content),
-        };
-      })
-    );
-
-    renderArticleCards();
-  } catch {
-    articleGrid.innerHTML = '<p class="article-empty">请用本地服务器打开网页，页面才能自动读取 md 文件夹。</p>';
-  }
-};
-
-const normalizeResource = (resource) => ({
-  type: resource.type || "",
-  title: resource.title || "",
-  description: resource.description || "",
-  url: resource.url || "#",
-});
-
-const renderResources = (resources) => {
-  if (!resourceList) return;
-  resourceList.classList.add("is-loaded");
-
-  if (!resources.length) {
-    resourceList.innerHTML = '<p class="resource-empty">推荐配置里还没有内容。</p>';
-    return;
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      const age = (now - s.time) / 700;
+      if (age > 1) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = 1 - age;
+      ctx.fillRect(Math.round(s.x + s.vx * age), Math.round(s.y + s.vy * age + 40 * age * age), 2, 2);
+    }
   }
 
-  resourceList.innerHTML = resources
-    .map(
-      (resource) => `
-        <a class="resource-row" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener noreferrer">
-          <span class="resource-type">${escapeHtml(resource.type)}</span>
-          <strong>${escapeHtml(resource.title)}</strong>
-          <span>${escapeHtml(resource.description)}</span>
-        </a>
-      `
-    )
-    .join("");
-};
-
-const loadResources = async () => {
-  if (!resourceList) return;
-
-  try {
-    const response = await fetch("resources.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("推荐配置读取失败");
-
-    const resources = await response.json();
-    renderResources((Array.isArray(resources) ? resources : []).map(normalizeResource));
-  } catch {
-    resourceList.classList.add("is-loaded");
-    resourceList.innerHTML = '<p class="resource-empty">推荐配置读取失败，请检查 resources.json。</p>';
+  function syncAnimation() {
+    cancelAnimationFrame(frame);
+    if (visible && !reducedMotion.matches && !document.hidden) {
+      frame = requestAnimationFrame(draw);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      scenery.style.removeProperty("--dx");
+      scenery.style.removeProperty("--dy");
+    }
   }
-};
 
-if (showMoreArticles) {
-  showMoreArticles.addEventListener("click", () => {
-    isArticleListExpanded = !isArticleListExpanded;
-    updateArticleVisibility();
+  new ResizeObserver(() => {
+    canvas.width = Math.round(hero.clientWidth / 2);
+    canvas.height = Math.round(hero.clientHeight / 2);
+  }).observe(hero);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncAnimation();
+  }).observe(hero);
+  reducedMotion.addEventListener("change", syncAnimation);
+  document.addEventListener("visibilitychange", syncAnimation);
+
+  hero.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+    scenery.style.setProperty("--dx", (0.5 - event.clientX / innerWidth) * 1.3 + "%");
+    scenery.style.setProperty("--dy", (0.5 - event.clientY / innerHeight) * 1.3 + "%");
+  });
+  hero.addEventListener("click", (event) => {
+    if (reducedMotion.matches || event.target.closest("a,button,.music-player")) return;
+    const rect = canvas.getBoundingClientRect();
+    for (let i = 0; i < 16; i++) {
+      sparks.push({
+        x: (event.clientX - rect.left) / 2, y: (event.clientY - rect.top) / 2,
+        vx: Math.random() * 74 - 37, vy: Math.random() * 75 - 65, time: performance.now(),
+      });
+    }
   });
 }
+setupFireflies();
 
-loadMarkdownFiles();
-loadResources();
+// Project library
+const filters = $$("[data-filter]");
+const games = $$(".project-card");
+filters.forEach((filter) => filter.addEventListener("click", () => {
+  const category = filter.dataset.filter;
+  filters.forEach((button) => button.setAttribute("aria-pressed", filter === button));
+  games.forEach((game) => {
+    game.hidden = category !== "all" && category !== game.dataset.category;
+    if (!game.hidden && !reducedMotion.matches) {
+      game.animate([{ opacity: .35, translate: "0 10px" }, { opacity: 1, translate: "0" }], { duration: 250 });
+    }
+  });
+}));
 
-copyButtons.forEach((button) => {
+$(".random-game").addEventListener("click", () => {
+  const choices = games.filter((game) => !game.hidden);
+  choices[Math.floor(Math.random() * choices.length)].click();
+});
+
+// Music
+const player = $(".music-player");
+const track = $("#track");
+const details = $(".track-details");
+const panel = $("#music-panel");
+const progress = $(".music-progress");
+const volume = $(".volume-slider");
+const mute = $(".volume-toggle");
+const playButtons = $$(".play-toggle");
+
+function setPanel(open) {
+  panel.hidden = !open;
+  details.setAttribute("aria-expanded", open);
+}
+
+function syncAudio() {
+  const silent = track.muted || track.volume === 0;
+  playButtons.forEach((button) => {
+    button.classList.toggle("playing", !track.paused);
+    button.setAttribute("aria-label", track.paused ? "播放音乐" : "暂停音乐");
+  });
+  player.classList.toggle("playing", !track.paused);
+  mute.classList.toggle("muted", silent);
+  mute.setAttribute("aria-label", silent ? "取消静音" : "静音");
+}
+
+async function playTrack() {
+  $(".music-status").textContent = "";
+  try {
+    await track.play();
+    header.classList.add("has-music");
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    $(".music-status").textContent = "音乐加载失败，请稍后重试。";
+    setPanel(true);
+  }
+}
+
+track.volume = Number(volume.value) / 100;
+["play", "pause", "volumechange"].forEach((event) => track.addEventListener(event, syncAudio));
+playButtons.forEach((button) => button.addEventListener("click", () => {
+  if (track.paused) playTrack();
+  else track.pause();
+}));
+details.addEventListener("click", () => setPanel(panel.hidden));
+document.addEventListener("click", (event) => {
+  if (!player.contains(event.target)) setPanel(false);
+});
+player.addEventListener("focusout", (event) => {
+  if (!player.contains(event.relatedTarget)) setPanel(false);
+});
+$(".restart-button").addEventListener("click", () => {
+  track.currentTime = 0;
+  playTrack();
+});
+volume.addEventListener("input", () => {
+  track.volume = Number(volume.value) / 100;
+  track.muted = false;
+});
+mute.addEventListener("click", () => {
+  if (track.volume === 0) {
+    volume.value = 55;
+    track.volume = .55;
+    track.muted = false;
+  } else {
+    track.muted = !track.muted;
+  }
+});
+track.addEventListener("loadedmetadata", () => {
+  if (!Number.isFinite(track.duration)) return;
+  progress.disabled = false;
+  progress.max = track.duration;
+});
+track.addEventListener("timeupdate", () => {
+  if (!progress.matches(":active")) progress.value = track.currentTime;
+});
+progress.addEventListener("input", () => { track.currentTime = Number(progress.value); });
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    if (!panel.hidden) {
+      setPanel(false);
+      details.focus();
+    }
+    if (header.classList.contains("open")) {
+      setMenu(false);
+      menu.focus();
+    }
+  }
+  if (event.target.matches("input,textarea,select") || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (scrollY >= hero.offsetHeight / 2 || !panel.hidden || header.classList.contains("open")) return;
+  if (event.key === "ArrowRight") changeScene(1);
+  if (event.key === "ArrowLeft") changeScene(-1);
+});
+
+// Contact information
+$$(".copy-button").forEach((button) => {
+  let timeout;
+  const label = button.querySelector("span");
   button.addEventListener("click", async () => {
-    const originalText = button.textContent;
-
+    clearTimeout(timeout);
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
-      button.textContent = "已复制";
+      label.textContent = "已复制";
     } catch {
-      button.textContent = "复制失败";
+      const range = document.createRange();
+      range.selectNodeContents(button.previousElementSibling);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label.textContent = "请手动复制";
     }
-
-    setTimeout(() => {
-      button.textContent = originalText;
-    }, 1600);
+    timeout = setTimeout(() => { label.textContent = "复制"; }, 1800);
   });
 });
 
-const setPlayIcon = () => {
-  if (!audio || !playToggle) return;
+// Both lists use local data files so content can be updated without editing the page.
+const categories = { "open-world": "大世界", level: "关卡", system: "系统", narrative: "叙事" };
 
-  playToggle.innerHTML = audio.paused
-    ? '<i class="bi bi-play-fill" aria-hidden="true"></i>'
-    : '<i class="bi bi-pause-fill" aria-hidden="true"></i>';
-  playToggle.setAttribute("aria-label", audio.paused ? "播放音乐" : "暂停音乐");
-  musicPlayer?.classList.toggle("is-playing", !audio.paused);
-};
-
-const setVolumeIcon = () => {
-  if (!audio || !volumeToggle) return;
-
-  volumeToggle.innerHTML = audio.muted
-    ? '<i class="bi bi-volume-mute-fill" aria-hidden="true"></i>'
-    : '<i class="bi bi-volume-up-fill" aria-hidden="true"></i>';
-  volumeToggle.setAttribute("aria-label", audio.muted ? "取消静音" : "静音");
-};
-
-const hasAudioDuration = () => audio && Number.isFinite(audio.duration) && audio.duration > 0;
-
-const syncMusicProgressDuration = () => {
-  if (!musicProgress || !hasAudioDuration()) return;
-
-  musicProgress.max = String(audio.duration);
-};
-
-const updateMusicProgress = () => {
-  if (!audio || !musicProgress || !hasAudioDuration()) return;
-
-  syncMusicProgressDuration();
-  musicProgress.value = String(audio.currentTime);
-};
-
-if (audio && playToggle && volumeToggle && restartButton && volumeSlider && musicProgress) {
-  audio.volume = Number(volumeSlider.value) / 100;
-  audio.load();
-
-  let musicTipRemainingSeconds = 3;
-  let musicTipTimer;
-  let isMusicTipClosed = false;
-  let isSeekingMusic = false;
-
-  const hideMusicTip = () => {
-    isMusicTipClosed = true;
-    window.clearInterval(musicTipTimer);
-    musicTip?.classList.add("is-hidden");
-  };
-
-  const updateMusicTipCountdown = () => {
-    if (!musicTipCountdown) return;
-
-    musicTipCountdown.textContent = `${musicTipRemainingSeconds}秒`;
-  };
-
-  const startMusicTipCountdown = () => {
-    if (isMusicTipClosed) return;
-
-    musicTipRemainingSeconds = 3;
-    updateMusicTipCountdown();
-    musicTip?.classList.remove("is-hidden");
-
-    musicTipTimer = window.setInterval(() => {
-      musicTipRemainingSeconds -= 1;
-      updateMusicTipCountdown();
-
-      if (musicTipRemainingSeconds <= 0) {
-        hideMusicTip();
-      }
-    }, 1000);
-  };
-
-  const playAudio = async () => {
-    hideMusicTip();
-    await audio.play();
-  };
-
-  musicTipButton?.addEventListener("click", hideMusicTip);
-
-  if (startupScreen) {
-    startupScreen.addEventListener("animationend", (event) => {
-      if (event.target !== startupScreen) return;
-
-      startupScreen.classList.add("is-finished");
-      startMusicTipCountdown();
-    });
-  } else {
-    startMusicTipCountdown();
+function listRow({ type, title, description, url }, external) {
+  const row = document.createElement("a");
+  row.className = "archive-row";
+  row.href = url;
+  if (external) {
+    row.target = "_blank";
+    row.rel = "noopener noreferrer";
   }
-
-  playToggle.addEventListener("click", async () => {
-    if (audio.paused) {
-      await playAudio();
-    } else {
-      audio.pause();
-    }
-
-    setPlayIcon();
-  });
-
-  restartButton.addEventListener("click", async () => {
-    audio.currentTime = 0;
-    updateMusicProgress();
-
-    if (audio.paused) {
-      await playAudio();
-    }
-
-    setPlayIcon();
-  });
-
-  volumeToggle.addEventListener("click", () => {
-    audio.muted = !audio.muted;
-    setVolumeIcon();
-  });
-
-  volumeSlider.addEventListener("input", () => {
-    audio.volume = Math.min(Number(volumeSlider.value) / 100, maxVolume);
-
-    if (audio.volume > 0 && audio.muted) {
-      audio.muted = false;
-    }
-
-    setVolumeIcon();
-  });
-
-  const seekMusic = () => {
-    if (!hasAudioDuration()) return;
-
-    audio.currentTime = Math.min(Number(musicProgress.value), audio.duration);
-    updateMusicProgress();
-  };
-
-  const seekMusicFromPointer = (event) => {
-    if (!hasAudioDuration()) return;
-
-    const progressBox = musicProgress.getBoundingClientRect();
-    const progressRatio = Math.min(
-      Math.max((event.clientX - progressBox.left) / progressBox.width, 0),
-      1
-    );
-
-    audio.currentTime = progressRatio * audio.duration;
-    updateMusicProgress();
-  };
-
-  musicProgress.addEventListener("pointerdown", (event) => {
-    isSeekingMusic = true;
-    musicProgress.setPointerCapture?.(event.pointerId);
-    seekMusicFromPointer(event);
-  });
-
-  musicProgress.addEventListener("pointermove", (event) => {
-    if (!isSeekingMusic) return;
-
-    seekMusicFromPointer(event);
-  });
-
-  musicProgress.addEventListener("input", () => {
-    isSeekingMusic = true;
-    seekMusic();
-  });
-
-  musicProgress.addEventListener("change", () => {
-    seekMusic();
-    isSeekingMusic = false;
-  });
-
-  window.addEventListener("pointerup", () => {
-    if (!isSeekingMusic) return;
-    isSeekingMusic = false;
-  });
-
-  window.addEventListener("pointercancel", () => {
-    isSeekingMusic = false;
-  });
-
-  audio.addEventListener("play", setPlayIcon);
-  audio.addEventListener("pause", setPlayIcon);
-  audio.addEventListener("ended", setPlayIcon);
-  audio.addEventListener("timeupdate", () => {
-    if (!isSeekingMusic) {
-      updateMusicProgress();
-    }
-  });
-  audio.addEventListener("loadedmetadata", updateMusicProgress);
-  audio.addEventListener("durationchange", updateMusicProgress);
-  setPlayIcon();
-  setVolumeIcon();
-  updateMusicProgress();
+  row.innerHTML = '<span class="row-type"></span><span class="row-copy"><strong></strong><span></span></span>' +
+    '<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg>';
+  row.querySelector(".row-type").textContent = type;
+  row.querySelector("strong").textContent = title;
+  row.querySelector(".row-copy span").textContent = description || "";
+  return row;
 }
+
+async function readFile(path) {
+  const response = await fetch(path, { cache: "no-cache" });
+  if (!response.ok) throw new Error(path);
+  return response;
+}
+
+async function articleManifest() {
+  try {
+    const response = await readFile("md/articles.json");
+    return await response.json();
+  } catch {
+    const directory = await (await readFile("md/")).text();
+    const doc = new DOMParser().parseFromString(directory, "text/html");
+    return [...doc.querySelectorAll("a[href]")].map((a) => ({
+      fileName: decodeURIComponent(a.getAttribute("href").split("/").pop()),
+    }));
+  }
+}
+
+async function articleSummary(file) {
+  const name = encodeURIComponent(file.fileName);
+  let { title, category, excerpt } = file;
+  if (!title || !category || !excerpt) {
+    const markdown = await (await readFile("md/" + name)).text();
+    const meta = markdown.match(/^---[\s\S]*?---\s*/)?.[0] || "";
+    title ||= meta.match(/^title:\s*(.+)$/im)?.[1];
+    category ||= meta.match(/^category:\s*(.+)$/im)?.[1] || "level";
+    const plain = markdown.slice(meta.length).replace(/^#{1,6}\s+.+$/gm, "")
+      .replace(/^\s*[-*+]\s+/gm, "").replace(/\s+/g, " ").trim();
+    excerpt ||= meta.match(/^excerpt:\s*(.+)$/im)?.[1] || plain.slice(0, 76) + (plain.length > 76 ? "…" : "");
+  }
+  return {
+    type: categories[category] || category,
+    title: title || file.fileName.slice(0, -3),
+    description: excerpt,
+    url: "article.html?file=" + name,
+  };
+}
+
+async function loadArticles() {
+  const list = $(".article-grid");
+  const more = $(".more-articles");
+  try {
+    const files = (await articleManifest()).filter((file) => /^[^/\\]+\.md$/i.test(file.fileName));
+    const articles = await Promise.all(files.map(articleSummary));
+    if (!articles.length) {
+      list.textContent = "暂时没有文章。";
+      return;
+    }
+    const rows = articles.map((article) => listRow(article, false));
+    list.replaceChildren(...rows);
+    const limit = 4;
+    if (rows.length > limit) {
+      more.hidden = false;
+      function expand(open) {
+        rows.slice(limit).forEach((row) => { row.hidden = !open; });
+        more.textContent = open ? "收起文章" : "查看更多文章";
+        more.setAttribute("aria-expanded", open);
+      }
+      expand(false);
+      more.addEventListener("click", () => expand(more.getAttribute("aria-expanded") !== "true"));
+    }
+  } catch {
+    list.textContent = "暂时无法加载文章，请稍后刷新页面。";
+  }
+}
+
+async function loadResources() {
+  const list = $(".resource-list");
+  try {
+    const response = await readFile("resources.json");
+    const resources = (await response.json()).filter((item) => /^https?:\/\//i.test(item.url));
+    list.replaceChildren(...resources.map((item) => listRow(item, true)));
+    if (!resources.length) list.textContent = "暂时没有推荐。";
+  } catch {
+    list.textContent = "暂时无法加载推荐，请稍后刷新页面。";
+  }
+}
+
+// Lists above a deep link change its position as they load. Don't move a visitor
+// who has already started scrolling or who is using browser history.
+const initialSection = sections.find((section) => "#" + section.id === location.hash);
+let restoreAnchor = performance.getEntriesByType("navigation")[0]?.type === "navigate";
+for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+  window.addEventListener(event, () => { restoreAnchor = false; }, { once: true, passive: true });
+}
+Promise.all([loadArticles(), loadResources(), document.fonts.ready]).then(() => {
+  if (initialSection && restoreAnchor) initialSection.scrollIntoView({ behavior: "instant" });
+  document.documentElement.classList.add("ready");
+  updateNavigation();
+});

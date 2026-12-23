@@ -92,7 +92,7 @@ const renderArticle = (fileName, markdown) => {
   document.title = `${title} - 周瀚翔的个人主页`;
   articleContainer.innerHTML = `
     <header class="article-reader-title">
-      <p class="eyebrow">Markdown Article</p>
+      <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#star" /></svg>DESIGN NOTES</p>
       <h1>${escapeHtml(title)}</h1>
     </header>
     <div class="article-markdown">
