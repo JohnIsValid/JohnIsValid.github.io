@@ -73,7 +73,7 @@ function wheelStops() {
   const bar = header.getBoundingClientRect().height;
   const view = document.documentElement.clientHeight;
   const max = document.documentElement.scrollHeight - view;
-  const step = Math.max(1, view - bar - 32);
+  const step = Math.max(1, view - bar - 16);
   const starts = sections.map((section) =>
     Math.max(0, section.getBoundingClientRect().top + scrollY - bar)
   );
@@ -82,9 +82,12 @@ function wheelStops() {
     const end = index === sections.length - 1 ? max : starts[index + 1] + bar - view;
     const hash = navLinks[index].hash;
     stops.push({ top: Math.min(start, max), hash });
-    for (let y = start; y < end - 2;) {
-      y = Math.min(y + step, end);
-      stops.push({ top: y, hash });
+    // Space the extra stops evenly so the last turn isn't just a few pixels.
+    const overflow = end - start;
+    if (overflow < 24) return;
+    const turns = Math.ceil(overflow / step);
+    for (let i = 1; i <= turns; i++) {
+      stops.push({ top: start + overflow * i / turns, hash });
     }
   });
   return stops;
@@ -233,6 +236,7 @@ const filters = $$("[data-filter]");
 const games = $$(".project-card");
 filters.forEach((filter) => filter.addEventListener("click", () => {
   const category = filter.dataset.filter;
+  $(".project-grid").classList.toggle("all-games", category === "all");
   filters.forEach((button) => button.setAttribute("aria-pressed", filter === button));
   games.forEach((game) => {
     game.hidden = category !== "all" && category !== game.dataset.category;

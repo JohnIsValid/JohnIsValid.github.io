@@ -615,20 +615,20 @@ cite { display: inline-block; color: var(--muted); font-size: 14px; font-style: 
 
 /* All nine projects fit on a laptop screen. A filtered row keeps large covers. */
 @media (any-pointer: fine) and (min-width: 901px) {
-  #projects:has([data-filter="all"][aria-pressed="true"]) .project-card {
+  .all-games { gap: clamp(18px, 3.6vh, 42px) 3vw; }
+  .all-games .project-card {
     display: grid;
     grid-template-columns: 44% 1fr;
     grid-template-rows: auto auto;
     gap: 4px clamp(12px, 1.2vw, 22px);
   }
-  #projects:has([data-filter="all"][aria-pressed="true"]) .cover { grid-row: span 2; align-self: center; }
-  #projects:has([data-filter="all"][aria-pressed="true"]) .project-title {
+  .all-games .cover { grid-row: span 2; align-self: center; }
+  .all-games .project-title {
     align-self: end;
     margin: 0;
     font-size: clamp(16px, 1.3vw, 20px);
   }
-  #projects:has([data-filter="all"][aria-pressed="true"]) .project-description { line-height: 1.6; }
-  #projects:has([data-filter="all"][aria-pressed="true"]) .project-grid { gap: clamp(18px, 3.6vh, 42px) 3vw; }
+  .all-games .project-description { line-height: 1.6; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.ready { scroll-behavior: auto; }
