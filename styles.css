@@ -593,6 +593,43 @@ cite { display: inline-block; color: var(--muted); font-size: 14px; font-style: 
   .scroll-cue { display: none; }
   .hero-tools { grid-template-columns: 1fr auto; }
 }
+/* Align each desktop section below the fixed navigation. Taller content
+   remains in normal flow so it can still be reached on smaller screens. */
+@media (any-pointer: fine) {
+  .section {
+    min-height: calc(100vh - var(--bar));
+    padding-block: clamp(24px, 5vh, 80px);
+  }
+  .section:not(#contact) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #contact {
+    min-height: calc(100vh - var(--bar) - 88px);
+    align-content: center;
+    align-items: center;
+  }
+  .site-footer { min-height: 88px; padding-block: 0; }
+}
+
+/* All nine projects fit on a laptop screen. A filtered row keeps large covers. */
+@media (any-pointer: fine) and (min-width: 901px) {
+  #projects:has([data-filter="all"][aria-pressed="true"]) .project-card {
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    grid-template-rows: auto auto;
+    gap: 4px clamp(12px, 1.2vw, 22px);
+  }
+  #projects:has([data-filter="all"][aria-pressed="true"]) .cover { grid-row: span 2; align-self: center; }
+  #projects:has([data-filter="all"][aria-pressed="true"]) .project-title {
+    align-self: end;
+    margin: 0;
+    font-size: clamp(16px, 1.3vw, 20px);
+  }
+  #projects:has([data-filter="all"][aria-pressed="true"]) .project-description { line-height: 1.6; }
+  #projects:has([data-filter="all"][aria-pressed="true"]) .project-grid { gap: clamp(18px, 3.6vh, 42px) 3vw; }
+}
 @media (prefers-reduced-motion: reduce) {
   html.ready { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

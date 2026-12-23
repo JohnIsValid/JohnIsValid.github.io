@@ -67,7 +67,55 @@ window.addEventListener("hashchange", updateNavigation);
 new ResizeObserver(updateNavigation).observe(document.body);
 updateNavigation();
 
-// Manual world selection. Keep vertical touch gestures and scrolling native.
+// Recalculate stops on demand: filters, expanded articles and zoom can change
+// a section's height. Long sections get extra stops before the next heading.
+function wheelStops() {
+  const bar = header.getBoundingClientRect().height;
+  const view = document.documentElement.clientHeight;
+  const max = document.documentElement.scrollHeight - view;
+  const step = Math.max(1, view - bar - 32);
+  const starts = sections.map((section) =>
+    Math.max(0, section.getBoundingClientRect().top + scrollY - bar)
+  );
+  const stops = [];
+  starts.forEach((start, index) => {
+    const end = index === sections.length - 1 ? max : starts[index + 1] + bar - view;
+    const hash = navLinks[index].hash;
+    stops.push({ top: Math.min(start, max), hash });
+    for (let y = start; y < end - 2;) {
+      y = Math.min(y + step, end);
+      stops.push({ top: y, hash });
+    }
+  });
+  return stops;
+}
+
+let lastWheel = -Infinity;
+let lastTurn = -Infinity;
+window.addEventListener("wheel", (event) => {
+  if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey ||
+      Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+  event.preventDefault();
+  const now = performance.now();
+  const momentum = now - lastWheel < 150;
+  lastWheel = now;
+  if (momentum || now - lastTurn < 550) return;
+
+  const stops = wheelStops();
+  const next = event.deltaY > 0
+    ? stops.find((stop) => stop.top > scrollY + 2)
+    : stops.reverse().find((stop) => stop.top < scrollY - 2);
+  if (!next) return;
+
+  lastTurn = now;
+  setMenu(false);
+  setPanel(false);
+  if (location.hash !== next.hash) history.replaceState(history.state, "", next.hash);
+  window.scrollTo({ top: next.top });
+}, { passive: false });
+
+// Manual world selection. Vertical touch gestures still scroll natively.
 const scenes = $$(".landscape");
 let currentScene = 0;
 function changeScene(direction) {
